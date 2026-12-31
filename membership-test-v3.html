@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>LB Community Gym | Membership management test</title>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="./gym-config.js"></script>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#15383b;background:#edf6f4;font-size:17px;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dae5e3;padding:1.1rem max(1rem,calc((100% - 820px)/2))}header strong{font-size:1.15rem;display:block;color:#086c61}header small{color:#526766}main{max-width:850px;margin:auto;padding:1.15rem}.card{background:#fff;border:1px solid #d4e2df;border-radius:18px;padding:clamp(1rem,3vw,1.65rem);margin-bottom:1rem;box-shadow:0 4px 20px #173b3810}h1{font-size:clamp(1.55rem,4vw,2.1rem);line-height:1.2;margin:.2rem 0 .75rem}h2{font-size:1.3rem;margin:.2rem 0 .8rem}p{margin:.4rem 0 .9rem}label{display:block;font-weight:700;margin-bottom:.38rem}.field{margin:1rem 0}input,select,button{font:inherit;min-height:49px;border-radius:9px}input,select{width:100%;padding:.65rem .75rem;background:#fff;border:1px solid #9eafad;color:#15383b}button{font-weight:700;background:#086c61;color:#fff;border:1px solid #086c61;padding:.65rem .95rem;cursor:pointer}button.secondary{color:#145653;background:#fff;border-color:#a6bbb7}button:disabled,input:disabled,select:disabled{opacity:.6;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e8a44d;outline-offset:2px}.choices,.top,.actions{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}.choices button{flex:1;min-width:180px}.choices .selected{background:#086c61;color:#fff;border-color:#086c61}.top{justify-content:space-between}.full{width:100%}.subtle{color:#526965;font-size:.94rem}.note,.success,.error,.info,.warning{padding:.8rem 1rem;border-radius:10px;margin:1rem 0;overflow-wrap:anywhere}.note{background:#edf6f4;color:#245957}.success{background:#e2f5e9;color:#14553b}.error{background:#fff0ed;color:#922b20}.warning{background:#fff5dc;color:#694d18}.info{background:#e9f3f9;color:#1d5369}.badge{background:#d8f0e7;color:#145b54;border-radius:999px;padding:.25rem .75rem;font-size:.9rem;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.grid .field{margin:0}.record{border:1px solid #d4e2df;padding:.9rem;border-radius:12px;margin:.6rem 0}.record p{margin:.2rem 0}.check{display:flex;align-items:flex-start;gap:.6rem;font-weight:500}.check input{width:21px;min-height:21px;margin:.16rem 0;flex-shrink:0}summary{color:#145653;font-weight:700;cursor:pointer}#status:empty{display:none}[hidden]{display:none!important}@media(max-width:600px){main{padding:.8rem}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.top button{width:100%}.choices button{min-width:100%}}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1rem 0}.stat{padding:.75rem;border:1px solid #d4e2df;border-radius:12px;background:#f8fbfa;min-width:0}.stat strong{display:block;font-size:1.5rem;line-height:1.2}.stat small{display:block;color:#526965;font-weight:600}.badge.warn{background:#fff1cc;color:#6a4900}.badge.bad{background:#ffe8e2;color:#8b3023}.badge.neutral{background:#e9edef;color:#44565b}.row-member{border:1px solid #d4e2df;border-radius:12px;padding:1rem;margin:.8rem 0}.row-member h3{margin:0;font-size:1.13rem}.row-member p{margin:.2rem 0}.divider{border:0;border-top:1px solid #d4e2df;margin:1.4rem 0}.numbers{font-variant-numeric:tabular-nums}textarea{font:inherit;min-height:84px;width:100%;padding:.6rem .7rem;border:1px solid #9eafad;border-radius:9px;color:#15383b}textarea:focus-visible{outline:3px solid #e8a44d;outline-offset:2px}.muted{color:#526965}.danger-button{background:#8b3023;border-color:#8b3023}.small-actions button{min-height:48px}.selected-record{outline:2px solid #086c61}.alert-count{font-weight:700;color:#8b3023}.audit p{margin:.15rem 0}.split{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start}.split>*{flex:1;min-width:220px}@media(max-width:500px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split>*{min-width:100%}.row-member .top button{width:100%}}
+</style>
+</head>
+<body>
+<header><strong>Lions Befrienders Live Better Community Gym</strong><small>Membership management test</small></header>
+<main>
+<div class="warning"><strong>Practice only.</strong> These changes affect the real shared test database. Use fictional accounts only. Never modify an actual member during testing.</div>
+<section class="card" id="login">
+<h1>Membership management</h1>
+<p>Sign in as the existing administrator. Use member mode only to test access restrictions.</p>
+<div class="choices"><button id="staff-mode" type="button" class="selected" aria-pressed="true">Administrator</button><button id="member-mode" type="button" class="secondary" aria-pressed="false">Member access test</button></div>
+<form id="login-form">
+<div class="field" id="key-field"><label for="key">Supabase publishable key</label><input id="key" required placeholder="sb_publishable_…" autocomplete="off" autocapitalize="none" spellcheck="false"><p class="subtle">Use your existing publishable key, never a secret key.</p></div>
+<p id="staff-hint" class="note">Existing administrator: lb-staff@example.com</p>
+<div id="member-field" class="field" hidden><label for="login-id">Full name / Login ID</label><input id="login-id" placeholder="Demo New Member" autocomplete="username"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+<button id="sign-in" class="full" type="submit">Log in</button>
+</form>
+</section>
+<section id="dashboard" hidden>
+<section class="card">
+<div class="top"><div><span class="badge" id="role"></span><h1 id="greeting"></h1></div><button id="logout" class="secondary" type="button">Log out</button></div>
+<p class="muted">Today (Singapore): <span id="today"></span></p>
+</section>
+<section id="member-test" class="card" hidden><h2>Member access check</h2><div id="member-result" role="status" aria-live="polite"></div></section>
+<section id="admin" hidden>
+<section class="card">
+<div class="top"><h2>Membership directory</h2><button id="refresh" class="secondary" type="button">Refresh</button></div>
+<div id="stats" class="stats"></div>
+<p class="note">Expiry alerts show currently valid memberships with seven days or fewer of continuous coverage left. Consecutive renewals are included.</p>
+<div class="grid"><div class="field"><label for="search">Search members</label><input id="search" type="search" autocomplete="off" placeholder="Name, login ID or mobile"></div><div class="field"><label for="filter">Membership status</label><select id="filter"><option value="all">All members</option><option value="expiring_soon">Expiring soon (0–7 days)</option><option value="active">Active</option><option value="not_started">Not started / upcoming</option><option value="expired">Expired</option><option value="suspended">Suspended</option><option value="no_membership">No membership</option><option value="at_risk">Bookings needing review</option></select></div></div>
+<div id="members" aria-live="polite"></div>
+<a href="signup-test-v3.html">Sign up a new fictional member (registration test)</a>
+</section>
+<section class="card" id="detail" hidden>
+<div class="top"><h2 id="detail-name">Manage member</h2><button id="close-detail" type="button" class="secondary">Close details</button></div>
+<div id="detail-info"></div>
+<div id="conflicts" class="warning" hidden></div>
+<hr class="divider">
+<h2>Membership history</h2><div id="history"></div>
+<hr class="divider">
+<h2>Renew membership</h2>
+<p class="subtle">A new membership period is added. Existing periods are kept. Start is suggested after the latest expiry, or today if the membership has expired.</p>
+<form id="renew-form">
+<div class="field"><label for="renew-package">Package</label><select id="renew-package"><option value="1_month">1 month — $80</option><option value="3_months" selected>3 months — $220</option></select></div>
+<div class="grid"><div class="field"><label for="renew-start">Start date</label><input id="renew-start" type="date" required></div><div class="field"><label for="renew-expiry">Expiry date</label><input id="renew-expiry" type="date" required></div></div>
+<button id="renew" class="full" type="submit" style="margin-top:1rem">Renew membership</button>
+</form>
+<hr class="divider">
+<h2>Adjust expiry date</h2>
+<p class="subtle">Choose an existing period and keep a reason for the adjustment. Bookings outside the revised dates are flagged rather than automatically cancelled.</p>
+<form id="adjust-form">
+<div class="field"><label for="period">Membership period</label><select id="period" required></select></div>
+<div class="field"><label for="adjust-expiry">New expiry date</label><input id="adjust-expiry" type="date" required></div>
+<div class="field"><label for="adjust-reason">Reason</label><textarea id="adjust-reason" maxlength="500" required placeholder="e.g. Demo extension or date correction"></textarea></div>
+<button id="adjust" class="full" type="submit">Save expiry adjustment</button>
+</form>
+<hr class="divider">
+<h2>Account status</h2>
+<p class="subtle">Suspension blocks booking and application access. Existing bookings and documents stay in the database; staff can review affected bookings.</p>
+<form id="account-form">
+<div class="field"><label for="account-reason">Reason for suspension or reactivation</label><textarea id="account-reason" maxlength="500" required placeholder="e.g. Demo suspension test"></textarea></div>
+<button id="account-action" class="full" type="submit">Suspend member</button>
+</form>
+<hr class="divider">
+<h2>Reset member password</h2>
+<p class="subtle">Verify the member's identity in person before resetting a password. This changes the selected member's login password. It does not reactivate a suspended account or modify membership dates.</p>
+<form id="reset-form">
+<div class="field"><label for="reset-password">New password</label><input id="reset-password" type="password" minlength="8" required autocomplete="new-password"><p class="subtle">At least 8 characters; avoid dates of birth and do not reuse the staff password. Remember it for the new login test.</p></div>
+<div class="field"><label for="reset-reason">Reason for reset</label><textarea id="reset-reason" required maxlength="500" placeholder="e.g. Demo password reset test"></textarea></div>
+<button type="submit" id="reset" class="full">Reset member password</button>
+</form>
+<hr class="divider">
+<h2>Membership change history</h2>
+<div id="audit" class="audit"></div>
+</section>
+</section>
+</section>
+<div id="status" role="status" aria-live="polite"></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+'use strict';
+const URL='https://nxpmeiprzbdiaydktbgh.supabase.co',STAFF='lb-staff@example.com';
+const $=id=>document.getElementById(id);
+let db=null,account=null,mode='staff',rows=[],selected=null,periods=[],busy=false;
+const labels={active:'Active',expiring_soon:'Expiring soon',not_started:'Not started',expired:'Expired',suspended:'Suspended',no_membership:'No membership'};
+const packageName=x=>x==='3_months'?'3 months — $220':x==='1_month'?'1 month — $80':'Not assigned';
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text??'';if(cls)e.className=cls;return e}
+function status(text='',kind='error'){$('status').textContent=text;$('status').className=text?kind:'';}
+function sgDate(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
+function niceDate(s){if(!s)return '—';return new Date(s+'T00:00:00+08:00').toLocaleDateString('en-SG',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric'})}
+function niceTime(s){return new Date(s).toLocaleString('en-SG',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' SGT'}
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s}
+function autoExpiry(){const s=$('renew-start').value;if(!validDate(s)){$('renew-expiry').value='';return}const d=new Date(s+'T00:00:00Z'),day=d.getUTCDate(),months=$('renew-package').value==='3_months'?3:1;d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+months);const target=d.getUTCMonth();d.setUTCDate(day);if(d.getUTCMonth()!==target)d.setUTCDate(0);else d.setUTCDate(d.getUTCDate()-1);$('renew-expiry').value=d.toISOString().slice(0,10)}
+async function aliasFor(name){const n=name.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();if(!n)throw Error('Enter a login ID.');const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));return 'member-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('').slice(0,56)+'@example.com'}
+function setMode(next){mode=next;$('staff-hint').hidden=next!=='staff';$('member-field').hidden=next!=='member';$('login-id').required=next==='member';for(const id of ['staff','member']){$(id+'-mode').className=next===id?'selected':'secondary';$(id+'-mode').setAttribute('aria-pressed',String(id===next))}$('password').value='';status()}
+function setBusy(on){busy=on;for(const id of ['sign-in','staff-mode','member-mode','logout','refresh','search','filter','close-detail','renew-package','renew-start','renew-expiry','renew','period','adjust-expiry','adjust-reason','adjust','account-reason','account-action','reset-password','reset-reason','reset'])$(id).disabled=on;for(const b of $('members').querySelectorAll('button'))b.disabled=on;if(!on&&!periods.length)$('adjust').disabled=true}
+async function requestReset(payload){
+  const session=await db.auth.getSession();
+  if(session.error||!session.data.session?.access_token)throw Error('Login expired. Please log in again.');
+  let response;
+  try{response=await fetch(URL+'/functions/v1/dynamic-action',{method:'POST',headers:{'Content-Type':'application/json',apikey:$('key').value.trim(),Authorization:'Bearer '+session.data.session.access_token},body:JSON.stringify(payload)})}
+  catch{throw Error('Cannot reach the secure account function. Check deployment and the GitHub Pages address.')}
+  let data;try{data=await response.json()}catch{data={error:'Unreadable server response.'}}
+  return {status:response.status,ok:response.ok,data};
+}
+async function rpc(name,args={}){const r=await db.rpc(name,args);if(r.error)throw new Error(r.error.message||'Database request failed.');return r.data}
+async function clearSession(){const old=db;db=null;account=null;rows=[];selected=null;periods=[];if(old)try{await old.auth.signOut({scope:'local'})}catch{}}
+function clearUI(){$('login').hidden=false;$('dashboard').hidden=true;$('admin').hidden=true;$('member-test').hidden=true;$('detail').hidden=true;for(const id of ['stats','members','history','audit','detail-info','member-result','conflicts'])$(id).replaceChildren();$('period').replaceChildren();$('password').value='';$('account-reason').value='';$('adjust-reason').value='';$('reset-password').value='';$('reset-reason').value='';$('search').value='';$('filter').value='all'}
+function rowFor(id){return rows.find(x=>x.member_id===id)}
+function badge(r){const cls=r.membership_status==='expiring_soon'?' warn':['expired','suspended'].includes(r.membership_status)?' bad':r.membership_status==='active'?'':' neutral';let label=labels[r.membership_status]||r.membership_status;if(r.membership_status==='expiring_soon')label=r.days_remaining===0?'Expires today':r.days_remaining+' day'+(r.days_remaining===1?'':'s')+' left';return el('span',label,'badge'+cls)}
+function renderStats(){
+ $('stats').replaceChildren();const buckets=[['Total members',rows.length],['Expiring soon',rows.filter(x=>x.membership_status==='expiring_soon').length],['Active',rows.filter(x=>x.membership_status==='active').length],['Expired',rows.filter(x=>x.membership_status==='expired').length],['Upcoming / no membership',rows.filter(x=>['not_started','no_membership'].includes(x.membership_status)).length],['Suspended',rows.filter(x=>x.membership_status==='suspended').length]];
+ for(const [title,count] of buckets){const x=el('div','','stat');x.append(el('strong',String(count)),el('small',title));$('stats').append(x)}
+}
+function renderList(){
+ const filter=$('filter').value,q=$('search').value.trim().normalize('NFKC').toLowerCase();$('members').replaceChildren();
+ const list=rows.filter(r=>(filter==='all'||(filter==='at_risk'?r.future_bookings_at_risk>0:r.membership_status===filter))&&(!q||[r.full_name,r.login_id,r.mobile_number].some(v=>String(v||'').normalize('NFKC').toLowerCase().includes(q))));
+ if(!list.length){$('members').append(el('p','No matching members.','note'));return}
+ for(const r of list){
+  const card=el('article','','row-member'+(selected===r.member_id?' selected-record':'')),top=el('div','','top'),heading=el('div','');
+  heading.append(el('h3',r.full_name),el('p',r.login_id?'Login ID: '+r.login_id:'Original demo account','subtle'));top.append(heading,badge(r));card.append(top);
+  card.append(el('p','Mobile: '+(r.mobile_number||'Not recorded')),el('p','Gym: '+(r.location_name||'Not assigned')),el('p','Membership: '+niceDate(r.start_date)+' – '+niceDate(r.expiry_date)),el('p','No-shows: '+r.no_show_count+'/3',r.no_show_count>=3?'alert-count':''));
+  if(r.coverage_expiry&&r.coverage_expiry!==r.expiry_date)card.append(el('p','Renewed coverage through '+niceDate(r.coverage_expiry),'subtle'));
+  if(r.future_bookings_at_risk>0)card.append(el('p',r.future_bookings_at_risk+' future booking(s) need review.','alert-count'));
+  const b=el('button','Manage member','secondary full');b.type='button';b.disabled=busy;b.onclick=()=>openMember(r.member_id);card.append(b);$('members').append(card);
+ }
+}
+function syncPeriod(){const p=periods.find(x=>x.membership_id===$('period').value);$('adjust-expiry').value=p?.expiry_date||''}
+function renderDetail(r,history,audit){
+ periods=history;$('detail-name').textContent='Manage '+r.full_name;$('detail-info').replaceChildren();$('detail-info').append(badge(r),el('p','Mobile: '+(r.mobile_number||'Not recorded')),el('p','No-shows: '+r.no_show_count+'/3'));
+ if(r.coverage_expiry)$('detail-info').append(el('p','Continuous coverage through '+niceDate(r.coverage_expiry)));
+ $('conflicts').hidden=!r.future_bookings_at_risk;$('conflicts').textContent=r.future_bookings_at_risk?r.future_bookings_at_risk+' upcoming booking(s) need staff review. Manage those bookings in the booked sessions view.':'';
+ $('history').replaceChildren();$('period').replaceChildren();
+ if(!history.length)$('history').append(el('p','No membership periods recorded.','note'));
+ for(const p of history){const box=el('div','','record');box.append(el('strong',packageName(p.package)),el('p',niceDate(p.start_date)+' – '+niceDate(p.expiry_date)));$('history').append(box);
+ const o=el('option',niceDate(p.start_date)+' – '+niceDate(p.expiry_date));o.value=p.membership_id;$('period').append(o)}
+ if(r.selected_membership_id&&periods.some(x=>x.membership_id===r.selected_membership_id))$('period').value=r.selected_membership_id;
+ syncPeriod();$('adjust-reason').value='';$('renew-package').value='3_months';$('renew-start').value=r.suggested_renewal_start||sgDate();autoExpiry();
+ $('account-reason').value='';$('reset-password').value='';$('reset-reason').value='';$('account-action').textContent=r.active?'Suspend member':'Reactivate member';$('account-action').className=r.active?'full danger-button':'full';
+ $('audit').replaceChildren();if(!audit.length)$('audit').append(el('p','No recorded management changes.','note'));
+ const actions={registered:'Registered',renewed:'Renewed',expiry_adjusted:'Expiry adjusted',suspended:'Suspended',reactivated:'Reactivated',password_reset_requested:'Password reset requested',password_reset_completed:'Password reset completed',password_reset_failed:'Password reset failed'};
+ for(const a of audit){const box=el('div','','record'),d=a.details||{};box.append(el('strong',actions[a.action]||a.action),el('p',a.staff_name+' · '+niceTime(a.changed_at),'subtle'));if(d.old_expiry_date||d.new_expiry_date)box.append(el('p','Expiry: '+niceDate(d.old_expiry_date)+' → '+niceDate(d.new_expiry_date)));if(d.start_date&&d.expiry_date)box.append(el('p',niceDate(d.start_date)+' – '+niceDate(d.expiry_date)));if(d.reason)box.append(el('p','Reason: '+d.reason));$('audit').append(box)}
+ $('detail').hidden=false;
+}
+async function loadSelected(id){const r=rowFor(id);if(!r){selected=null;periods=[];$('detail').hidden=true;return}const [h,a]=await Promise.all([rpc('lb_v5_membership_history',{p_member_id:id}),rpc('lb_v5_membership_audit_list',{p_member_id:id})]);selected=id;renderDetail(r,h||[],a||[]);renderList()}
+async function loadDirectory(keep=true){rows=(await rpc('lb_v5_member_directory'))||[];renderStats();renderList();$('today').textContent=niceDate(sgDate());if(keep&&selected)await loadSelected(selected)}
+async function openMember(id){if(busy)return;setBusy(true);status();try{await loadSelected(id);$('detail').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){status(e.message)}finally{setBusy(false)}}
+async function change(name,args,message){if(busy||!selected)return;setBusy(true);status();try{await rpc(name,args);try{await loadDirectory(true);status(message,'success')}catch(e){status('Change saved, but refresh failed. Do not repeat the action. '+e.message,'info')}}catch(e){status(e.message||'Change could not be confirmed. Refresh before trying again.')}finally{setBusy(false)}}
+$('staff-mode').onclick=()=>setMode('staff');$('member-mode').onclick=()=>setMode('member');$('search').oninput=renderList;$('filter').onchange=renderList;$('renew-package').onchange=autoExpiry;$('renew-start').onchange=autoExpiry;$('period').onchange=syncPeriod;
+$('close-detail').onclick=()=>{selected=null;periods=[];$('detail').hidden=true;renderList()};
+$('refresh').onclick=async()=>{if(busy)return;setBusy(true);status();try{await loadDirectory(true);status('Membership directory refreshed.','success')}catch(e){status(e.message)}finally{setBusy(false)}};
+$('logout').onclick=async()=>{if(busy)return;setBusy(true);try{clearUI();await clearSession();setMode('staff');status('Logged out.','info')}finally{setBusy(false)}};
+$('renew-form').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return;const start=$('renew-start').value,expiry=$('renew-expiry').value;if(!validDate(start)||!validDate(expiry)||expiry<start){status('Check the start and expiry dates.');return}if(!confirm('Add this new membership period? Previous membership records will be kept.'))return;await change('lb_v5_renew_membership',{p_member_id:selected,p_package:$('renew-package').value,p_start_date:start,p_expiry_date:expiry},'Membership renewed. Previous periods remain in the history.')};
+$('adjust-form').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return;const p=periods.find(x=>x.membership_id===$('period').value),expiry=$('adjust-expiry').value,reason=$('adjust-reason').value.trim();if(!p||!validDate(expiry)||expiry<p.start_date||!reason){status('Choose a membership, valid expiry date and reason.');return}if(expiry===p.expiry_date){status('Choose a different expiry date.');return}if(!confirm('Change this expiry date? Any affected future bookings will be flagged for staff.'))return;await change('lb_v5_adjust_expiry',{p_membership_id:p.membership_id,p_expiry_date:expiry,p_reason:reason},'Expiry date updated. The original date and reason are retained in the change history.')};
+$('account-form').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return;const r=rowFor(selected),reason=$('account-reason').value.trim();if(!r||!reason){status('Enter a reason.');return}if(!confirm((r.active?'Suspend':'Reactivate')+' '+r.full_name+'? Existing membership records are kept.'))return;await change('lb_v5_set_member_active',{p_member_id:selected,p_active:!r.active,p_reason:reason},r.active?'Member suspended. Review any affected bookings.':'Member reactivated. Valid membership dates still apply.')};
+$('reset-form').onsubmit=async e=>{
+ e.preventDefault();if(busy||!selected)return;const r=rowFor(selected),password=$('reset-password').value,reason=$('reset-reason').value.trim();
+ if(!r||password.length<8||new TextEncoder().encode(password).length>72||!reason){status('Enter a new password of at least 8 characters (maximum 72 bytes) and a reason.');return}
+ if(!confirm('Reset the login password for '+r.full_name+'? The old password will no longer work for a new login.'))return;
+ setBusy(true);status();$('reset-password').value='';
+ const payload={action:'reset_password',member_id:selected,password,reason};
+ try{
+  const result=await requestReset(payload);if(!result.ok||result.data?.ok!==true)throw Error('HTTP '+result.status+': '+(result.data?.error||result.data?.message||'Reset could not be confirmed.')+(result.data?.reference?' Reference: '+result.data.reference:''));
+  try{await loadDirectory(true);status(result.data.audit_warning?'Password changed. Completion audit needs staff review.':'Password reset successfully. Log out and test the new member password.',result.data.audit_warning?'info':'success')}
+  catch(err){status('Password changed, but history refresh failed. Do not repeat the reset. '+err.message,'info')}
+ }catch(err){status(err.message||'Reset could not be confirmed. Verify the member login before retrying.')}
+ finally{payload.password='';setBusy(false)}
+};
+const config=window.LB_GYM_CONFIG?.publishableKey;if(typeof config==='string'&&config.startsWith('sb_publishable_')){$('key').value=config;$('key-field').hidden=true;$('key').required=false}
+setMode('staff');
+$('login-form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;setBusy(true);status();
+ try{
+  const key=$('key').value.trim();if(!key.startsWith('sb_publishable_'))throw Error('Paste your publishable key, not a secret key.');
+  if(!window.supabase?.createClient)throw Error('Could not load Supabase. Reload and check your connection.');
+  const email=mode==='staff'?STAFF:await aliasFor($('login-id').value),password=$('password').value;$('password').value='';await clearSession();
+  db=window.supabase.createClient(URL,key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+  const auth=await db.auth.signInWithPassword({email,password});if(auth.error||!auth.data?.user)throw Error('Login failed. Check login ID and password.');
+  const p=await db.from('lb_profiles').select('user_id,full_name,role,active').eq('user_id',auth.data.user.id).single();
+  if(p.error||!p.data)throw Error('Could not read the account profile.');
+  if(!p.data.active)throw Error('This member account is suspended or inactive.');
+  if(p.data.role!==mode)throw Error('Choose the correct account type.');
+  account=p.data;$('role').textContent=mode==='staff'?'Administrator':'Member';$('greeting').textContent='Welcome, '+account.full_name;$('today').textContent=niceDate(sgDate());$('login').hidden=true;$('dashboard').hidden=false;
+  if(mode==='staff'){$('admin').hidden=false;await loadDirectory(false)}
+  else{$('member-test').hidden=false;const [directory,history]=await Promise.all([db.rpc('lb_v5_member_directory'),db.rpc('lb_v5_membership_history',{p_member_id:account.user_id})]);const denied=[directory,history].every(r=>r.error?.code==='42501'||/administrator required/i.test(r.error?.message||''));$('member-result').textContent=denied?'PASS: Members cannot access the administrator membership directory or membership management history.':'Review required: administrator access restriction was not confirmed. No records will be displayed.';$('member-result').className=denied?'success':'error';
+   try{const probe=await requestReset({action:'reset_password'});const pass=probe.status===403;$('member-result').append(el('p',pass?'PASS: Members cannot use the administrator password reset function.':'Password reset permission test needs review (HTTP '+probe.status+'). No account was targeted.',pass?'success':'error'))}
+   catch(err){$('member-result').append(el('p','Could not verify reset restriction: '+err.message,'error'))}
+  }
+ }catch(err){clearUI();await clearSession();status(err.message||'Login or connection failed.')}
+ finally{setBusy(false)}
+};
+});
+</script>
+</body>
+</html>
