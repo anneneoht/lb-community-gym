@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#133b49">
+<title>Lions Befrienders Live Better Community Gym</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="translations.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<header class="header">
+ <div class="header-inner">
+ <a class="brand" href="#home" id="brand" aria-label="Live Better Community Gym"><span class="brand-mark"><span></span><span></span><span></span></span><span><strong>LIVE BETTER</strong><small data-t="brandSub">COMMUNITY GYM · LIONS BEFRIENDERS</small></span></a>
+ <div class="header-actions"><label class="language"><span aria-hidden="true">◎</span><select id="language" aria-label="Language"><option value="en">English</option><option value="zh">中文 Mandarin</option><option value="ms">Bahasa Melayu</option></select></label>
+ <button class="btn primary small" id="loginButton" data-t="login">Member log in</button><button class="btn outline small" id="logoutButton" hidden data-t="logout">Log out</button></div>
+ </div>
+</header>
+<main id="main">
+<div id="publicPage">
+ <nav class="public-nav" aria-label="Website navigation"><div class="container nav-inner">
+ <a href="#home" data-t="home" aria-current="page">Home</a><a href="#about" data-t="about">About</a><a href="#eligibility" data-t="eligibility">Who can join</a><a href="#pricing" data-t="prices">Prices</a><a href="#perks" data-t="perks">Perks</a><a href="#videos" data-t="videos">Videos</a><a href="#contact" data-t="contact">Contact us</a>
+ </div></nav>
+ <section class="hero public-panel" id="home"><div class="container hero-grid">
+ <div class="hero-copy"><h1>Lions Befrienders<br>Live Better<br><span>Community Gym</span></h1><p class="lead" data-t="heroDesc">Move with confidence. Build strength and wellbeing in a welcoming, trainer-supervised community gym.</p><div class="hero-actions"><button class="btn primary" id="heroLogin" data-t="bookSession">Book a gym session</button></div><div class="hero-note"><span class="check-mark">✓</span> <span data-t="firstTrial">Your first trial session is free.</span></div></div>
+ <div class="hero-visual"><img src="hero.png" alt="Illustrative photo of a welcoming community gym, with an older adult and a trainer"><div class="image-caption" data-t="imageLabel">Illustrative image</div></div>
+ </div></section>
+ <section id="about" class="section compact public-panel" hidden><div class="container info-content"><div><div class="kicker" data-t="about">About</div><h2 data-t="aboutTitle">Functional training for better living</h2><p data-t="aboutDescription">Lions Befrienders Live Better (LB) Community Gym is a functional training programme in Singapore designed for adults aged 21 and above, with a particular focus on older adults. The programme aims to combat frailty and reduce fall risk through joint-friendly pneumatic machines and customised workout plans.</p><div class="how-it-works"><h3 data-t="howItWorks">How It Works</h3><p><strong data-t="formatLabel">Format:</strong> <span data-t="programmeFormat">A 3-month programme with pre- and post-programme assessments, supported by software to track participants’ progress.</span></p></div></div></div></section>
+ <section id="eligibility" class="section compact public-panel" hidden><div class="container info-content"><div class="eligibility-card"><div class="big-number">21<span>+</span></div><div><h2 data-t="eligibility">Who can join</h2><p data-t="eligibilityDesc">Adults aged 21 and above are welcome to join.</p><a href="#contact" class="text-link" data-t="askMembership">Ask about membership</a></div></div></div></section>
+ <section id="pricing" class="section tinted public-panel" hidden><div class="container"><div class="section-head"><div><div class="kicker" data-t="prices">Prices</div><h2 data-t="priceTitle">Find the right membership</h2></div><p data-t="priceDesc">Explore our trial session and unlimited packages.</p></div>
+ <div class="price-grid"><article class="price-card"><h3 data-t="trial">Trial session</h3><div class="price" data-t="free">Free</div><p data-t="oneSession">1 trial session</p><a class="btn outline full" href="#contact" data-t="enquireTrial">Enquire about a trial</a></article>
+ <article class="price-card featured"><h3 data-t="oneMonth">1-month unlimited</h3><div class="price">$80<span data-t="perMonth"> / month</span></div><p data-t="unlimited">Unlimited gym sessions</p><a class="btn primary full" href="#contact" data-t="enquire">Enquire</a></article>
+ <article class="price-card"><h3 data-t="threeMonth">3-month unlimited</h3><div class="price">$220<span data-t="perThreeMonths"> / 3 months</span></div><p data-t="unlimited">Unlimited gym sessions</p><a class="btn outline full" href="#contact" data-t="enquire">Enquire</a></article></div>
+ </div></section>
+ <section id="perks" class="section public-panel" hidden><div class="container"><div class="section-head"><div><div class="kicker" data-t="perks">Perks</div><h2 data-t="perkTitle">More than just a gym</h2></div></div>
+ <div class="perk-grid">
+ <article><span class="perk-icon">✓</span><h3 data-t="perk1">Certified trainer supervision</h3></article><article><span class="perk-icon">▥</span><h3 data-t="perk2">2 physical assessments</h3></article><article><span class="perk-icon">↗</span><h3 data-t="perk3">Access to progress reports</h3><p data-t="onRequest">Upon request</p></article><article><span class="perk-icon">✳</span><h3 data-t="perk4">Health and wellness talks / workshops</h3></article><article><span class="perk-icon">∞</span><h3 data-t="perk5">Unlimited access to gym equipment</h3><p data-t="trainerSuitable">As deemed suitable by trainers</p></article><article><span class="perk-icon">♡</span><h3 data-t="perk6">Health coaching sessions</h3><p data-t="onRequest">Upon request</p></article>
+ </div></div></section>
+ <section id="videos" class="section tinted public-panel" hidden><div class="container"><div class="section-head"><div><div class="kicker" data-t="videos">Videos</div><h2 data-t="videoTitle">Learn and move at home</h2></div></div><div class="video-grid"><article class="video-card"><span class="play-icon" aria-hidden="true">▶</span><div><h3 data-t="vid1">Gym instructional videos</h3><p data-t="comingSoon">Coming soon</p></div></article><article class="video-card"><span class="play-icon" aria-hidden="true">▶</span><div><h3 data-t="vid2">Introduction to home exercises</h3><p data-t="comingSoon">Coming soon</p></div></article></div></div></section>
+ <section id="contact" class="section public-panel" hidden><div class="container"><div class="section-head"><div><div class="kicker" data-t="contact">Contact us</div><h2 data-t="contactTitle">Find your nearest gym</h2></div></div><div class="contact-grid">
+ <div class="locations"><h3 data-t="communityGyms">Community Gyms</h3><div class="operating-hours"><strong data-t="operatingHours">Operating hours</strong><p data-t="communityHours">Monday–Friday: 9:30 am–5:30 pm</p><p data-t="lunchHours">Closed for lunch: 12:30–1:30 pm</p></div>
+ <article class="location"><span class="pin">⌖</span><div><h4 data-t="ghim">Ghim Moh</h4><p>18 Ghim Moh Road #01-115<br>Singapore 270018</p><a class="text-link" href="tel:+6582223078">8222 3078</a></div></article>
+ <article class="location"><span class="pin">⌖</span><div><h4 data-t="tampines">Tampines</h4><p>Blk 494E Tampines Street 43, #01-544<br>Singapore 525494</p><a class="text-link" href="tel:+6566814940">6681 4940</a></div></article>
+ <h3>Gym Tonic</h3><article class="location"><span class="pin">⌖</span><div><h4 data-t="meiLing">Mei Ling</h4><p>Block 150 Mei Ling Street, #01-59<br>Singapore 141150</p><p data-t="hours">Mon–Fri: 9am–12pm, 1pm–5pm</p><a class="text-link" href="tel:+6587218591">8721 8591</a></div></article></div>
+ <form id="enquiryForm" class="enquiry"><h3 data-t="enquiryTitle">Have a question?</h3><p class="muted" data-t="enquiryNote">Prepare an enquiry to share with the gym team. Online delivery is not yet connected.</p><label for="enquiryLocation" data-t="location">Location</label><select id="enquiryLocation"><option value="Ghim Moh" data-t="ghim">Ghim Moh</option><option value="Tampines" data-t="tampines">Tampines</option><option value="Gym Tonic – Mei Ling">Gym Tonic – Mei Ling</option></select><label for="enquiryMessage" data-t="message">Your enquiry</label><textarea required id="enquiryMessage" rows="4" maxlength="1000" data-placeholder="messagePlaceholder" placeholder="How can we help?"></textarea><button class="btn primary full" type="submit" data-t="prepareEnquiry">Prepare enquiry</button><div id="enquiryResult" hidden><label for="enquiryDraft" data-t="draft">Enquiry draft</label><textarea id="enquiryDraft" readonly rows="4"></textarea><button type="button" class="btn outline full" id="copyEnquiry" data-t="copy">Copy enquiry</button><p id="copyStatus" role="status" class="success"></p></div></form>
+ </div></div></section>
+</div>
+<div id="memberPage" hidden>
+ <div class="member-banner"><div class="container member-banner-inner"><div><div class="kicker light" id="memberAreaLabel" data-t="memberArea">Member area</div><div class="greeting-row"><h1 id="greeting">Welcome, Demo Member</h1><div id="noShowBadge" class="no-show-badge" role="status" aria-live="polite"><span data-t="noShowLabel">No-shows (last 3 months)</span><strong id="noShowCount">0/3</strong></div></div><p id="memberIntroText" data-t="memberIntro">Choose a session and manage your bookings.</p></div><div class="member-badge"><span class="accent-dot"></span><span data-t="demoMember">Demo account</span></div></div></div>
+ <div class="container dashboard">
+ <div class="demo-note"><strong data-t="prototype">Prototype mode</strong> <span data-t="prototypeDesc">Bookings and documents are stored only in this browser. Please use test data, not real member information.</span></div>
+ <nav class="member-tabs" id="memberTabs" aria-label="Member navigation">
+ <button class="tab active" data-tab="book" data-t="bookClass">Book class</button><button class="tab" data-tab="bookings" data-t="myBookings">My bookings</button><button class="tab" data-tab="rules" data-t="rules">Rules</button><button class="tab" data-tab="admin" data-t="admin">Admin</button></nav>
+ <nav class="member-tabs staff-tabs" id="staffTabs" aria-label="Staff navigation" hidden>
+  <button class="tab active" data-tab="staffbook" data-t="staffBookTab">Book session</button>
+  <button class="tab" data-tab="staffbooked" data-t="staffBookedTab">Booked session</button>
+  <button class="tab" data-tab="staffrecords" data-t="staffRecordsTab">Membership booking and attendance records</button>
+  <button class="tab" data-tab="staffdocs" data-t="staffDocsTab">Registration documents</button>
+ </nav>
+ <div id="panel-book" class="panel">
+ <div class="section-head dashboard-head"><div><h2 data-t="chooseSession">Choose your gym session</h2><p data-t="chooseDesc">Select a location and date, then book an available time.</p></div></div>
+ <div class="booking-controls"><div><label for="gymSelect" data-t="location">Location</label><select id="gymSelect"><option value="ghim" data-t="ghim">Ghim Moh</option><option value="tampines" data-t="tampines">Tampines</option></select></div><div><label for="bookingDate" data-t="date">Date</label><input id="bookingDate" type="date" required></div></div>
+ <div class="date-nav"><button id="prevWeek" class="icon-btn" aria-label="Previous week">‹</button><div class="week-strip" id="weekStrip"></div><button id="nextWeek" class="icon-btn" aria-label="Next week">›</button></div>
+ <div class="slot-heading"><h3 id="selectedDateText"></h3><span class="muted" data-t="maxCapacity">Maximum 6 people per session</span></div><div id="slots" class="slot-list"></div><div class="operating-hours booking-hours"><strong data-t="operatingHours">Operating hours</strong><p data-t="communityHours">Monday–Friday: 9:30 am–5:30 pm</p><p data-t="lunchHours">Closed for lunch: 12:30–1:30 pm</p></div><p id="bookingStatus" class="success" role="status" aria-live="polite"></p>
+ </div>
+ <div id="panel-bookings" class="panel" hidden><h2 data-t="myBookings">My bookings</h2><p data-t="bookingsDesc">View your upcoming and current gym sessions. Ended sessions are removed automatically.</p><div class="check-in-notice"><strong data-t="checkIn">Check in</strong><p data-t="checkInNote">When you arrive, check in from 15 minutes before your session until it ends. Missed sessions without check-in count as no-shows. This demo does not verify your location.</p></div><p id="noShowWarning" data-t="noShowWarning" class="no-show-warning" hidden>Three no-shows reached. Staff review is required; the demo does not terminate membership automatically.</p><div id="myBookings"></div></div>
+ <div id="panel-rules" class="panel" hidden><h2 data-t="rulesTitle">Gym rules</h2><p data-t="rulesDesc">Please help keep the gym safe and enjoyable for everyone.</p><ol class="rules-list"><li data-t="rule1">Maximum 6 participants per class.</li><li data-t="rule2">Bring your own water bottle and towel, as these will not be provided.</li><li data-t="rule3">Arrive punctually. Latecomers will not be given an extension.</li><li data-t="rule4">Honour your booking. 3 no-shows within a three-month period will result in termination of membership and forfeiture of fees, subject to staff verification.</li></ol></div>
+ <div id="panel-staffbook" class="panel" hidden>
+ <h2 data-t="staffBookTab">Book session</h2><p class="muted" data-t="staffAdminDesc">Manage member bookings and anonymous trial sessions. All records here are demo data on this browser.</p>
+  <section class="staff-tools admin-booking" aria-labelledby="staffBookTitle">
+   <h3 id="staffBookTitle" data-t="staffBookTitle">Book on behalf of a member</h3>
+   <form id="staffBookingForm">
+    <div class="admin-fields"><div><label for="staffBookMember" data-t="bookFor">Book for</label><select id="staffBookMember" required></select></div>
+    <div><label for="staffBookGym" data-t="location">Location</label><select id="staffBookGym"><option value="ghim" data-t="ghim">Ghim Moh</option><option value="tampines" data-t="tampines">Tampines</option></select></div>
+    <div><label for="staffBookDate" data-t="date">Date</label><input type="date" id="staffBookDate" required></div>
+    <div><label for="staffBookTime" data-t="sessionTime">Session time</label><select id="staffBookTime" required></select></div></div>
+    <p id="staffTrialNote" class="trial-note" data-t="staffTrialNote" hidden>Trial session: no name or account is required. Each booking reserves one of the six places.</p>
+    <p id="staffAvailability" class="muted admin-availability" role="status" aria-live="polite"></p>
+    <button type="submit" id="staffBookSubmit" class="btn primary" data-t="placeBooking">Place booking</button>
+    <p id="staffBookingStatus" class="success" role="status" aria-live="polite"></p>
+   </form>
+  </section>
+
+ </div>
+ <div id="panel-staffbooked" class="panel" hidden>
+  <h2 data-t="staffBookedTab">Booked session</h2><p data-t="staffBookedDesc">Upcoming and current reservations, including trial sessions.</p>
+  <div class="admin-fields"><div><label for="bookedGym" data-t="location">Location</label><select id="bookedGym"><option value="all" data-t="allLocations">All locations</option><option value="ghim" data-t="ghim">Ghim Moh</option><option value="tampines" data-t="tampines">Tampines</option></select></div>
+  <div><label for="bookedDate" data-t="filterDate">Date (optional)</label><input id="bookedDate" type="date"></div></div>
+  <p id="bookedCount" class="muted admin-availability" role="status"></p>
+  <div id="bookedRecords"></div>
+ </div>
+ <div id="panel-staffrecords" class="panel" hidden>
+  <section id="staffAttendance" class="records-section" aria-labelledby="staffAttendanceTitle">
+   <h2 id="staffAttendanceTitle" data-t="staffRecordsTab">Membership booking and attendance records</h2><p data-t="attendanceDesc">View all records or select one member. Past bookings and cancellations are kept here.</p>
+   <div class="admin-fields"><div><label for="recordMember" data-t="filterMember">View records for</label><select id="recordMember"></select></div>
+   <div><label for="recordStatus" data-t="filterStatus">Session status</label><select id="recordStatus"><option value="all" data-t="allStatuses">All statuses</option><option value="active" data-t="activeRecords">Upcoming / current</option><option value="history" data-t="historyRecords">Past / cancelled</option><option value="noShow" data-t="noShow">No-show</option></select></div></div>
+   <div id="recordSummary" class="record-summary" aria-live="polite"></div>
+   <div id="attendanceRecords"></div>
+  </section>
+ </div>
+ <div id="panel-staffdocs" class="panel" hidden>
+  <h2 data-t="staffDocsTab">Registration documents</h2><p data-t="staffDocsDesc">Upload the terms and conditions and review which members have signed.</p>
+  <article class="document-card"><div class="doc-icon">PDF</div><div><h3 data-t="terms">Terms and conditions</h3><p id="staffTermsInfo" class="muted"></p></div><div class="document-actions"><button class="btn outline" id="staffViewTerms" data-t="viewPdf" disabled>View PDF</button><button class="btn outline" id="staffDownloadTerms" data-t="download" disabled>Download</button></div></article>
+  <div id="staffTools" class="staff-tools"><h3 data-t="staffTitle">Staff preview: upload terms</h3><p data-t="staffDesc">Choose a PDF up to 2 MB. It will be stored on this browser only.</p><input type="file" id="termsFile" accept="application/pdf,.pdf"><div class="document-actions"><button class="btn primary" id="uploadTerms" data-t="upload">Upload PDF</button><button type="button" class="btn outline" id="sampleTerms" data-t="sampleTerms">Load sample PDF</button></div><p id="sampleNote" class="muted" data-t="sampleNote">Optional: load a clearly labelled sample to test signing while official terms are pending.</p><p id="uploadStatus" class="success" role="status"></p></div>
+  <section class="staff-tools"><h3 data-t="registrationStatus">Member signature status</h3><p class="muted" data-t="signatureStatusDesc">Review acknowledgements of the current document. Signed previous versions remain available.</p><div id="registrationRecords"></div></section>
+ </div>
+ <div id="panel-admin" class="panel" hidden>
+  <h2 data-t="adminTitle">My registration documents</h2><p data-t="adminDesc">View and electronically acknowledge the terms and conditions, then retrieve your signed record.</p>
+  <article class="document-card"><div class="doc-icon">PDF</div><div><h3 data-t="terms">Terms and conditions</h3><p id="termsInfo" class="muted"></p><span id="termsSignatureStatus" class="status-tag" hidden></span></div><div class="document-actions"><button class="btn outline" id="viewTerms" data-t="viewPdf" disabled>View PDF</button><button class="btn outline" id="downloadTerms" data-t="download" disabled>Download</button></div></article>
+  <section id="signSection" class="staff-tools signature-section" hidden><h3 data-t="signTerms">Sign electronically</h3><p class="muted" data-t="signInstructions">Review the PDF above. Type a fictional name and confirm your acknowledgement to test electronic signing.</p>
+   <form id="signatureForm"><label for="signatureName" data-t="signatureName">Your signature (typed name)</label><input type="text" id="signatureName" maxlength="100" autocomplete="off" required data-placeholder="signaturePlaceholder" placeholder="Enter a fictional name">
+   <label class="consent-label" for="signatureConsent"><input type="checkbox" id="signatureConsent" required><span data-t="signatureConsent">I have read and agree to the displayed terms for this demonstration. I understand this is a test, not an official membership agreement.</span></label><button class="btn primary" type="submit" data-t="signAndSave">Sign and save</button></form>
+  </section>
+  <p id="signatureNotice" class="success" role="status"></p>
+  <section class="signed-section"><h3 data-t="signedRecords">My signed records</h3><p class="muted" data-t="signedRecordsDesc">Your acknowledgements are linked to the exact PDF version you signed. Download the original PDF and your signature record at any time in this browser.</p><div id="signedRecords"></div></section>
+ </div>
+ </div></div>
+</main>
+<footer class="footer"><div class="container footer-inner"><div><strong>Lions Befrienders Live Better Community Gym</strong><p data-t="footerNote">A community gym booking website prototype.</p></div><div id="footerLinks" hidden><a href="starter-code.zip" download data-t="sourceCode">Download starter code</a><br><a href="#home" id="backHome" data-t="backHome">Back to home</a></div></div></footer>
+<dialog id="loginDialog"><form id="loginForm" class="dialog-content"><button class="close" type="button" id="closeLogin" aria-label="Close">×</button><div class="kicker" data-t="memberArea">Member area</div><h2 data-t="loginTitle">Welcome back</h2><p data-t="loginDesc">Log in to book your gym sessions.</p><div class="demo-credentials"><strong data-t="demoLogin">Try the demo</strong><p><span data-t="username">Username</span>: <code>member</code><br><span data-t="password">Password</span>: <code>livebetter</code></p><button type="button" class="text-link" id="fillDemo" data-t="fillDemo">Use demo credentials</button><details><summary data-t="staffAccount">Staff / Admin demo account</summary><p><code>staff</code> / <code>livebetter</code></p><button type="button" class="text-link" id="fillStaff" data-t="fillStaff">Use admin demo credentials</button></details></div><label for="username" data-t="username">Username</label><input id="username" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false"><label for="password" data-t="password">Password</label><input id="password" type="password" required autocomplete="off"><p id="loginError" class="error" role="alert"></p><button class="btn primary full" type="submit" data-t="login">Member log in</button></form></dialog>
+<dialog id="confirmDialog"><div class="dialog-content"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="dialog-actions"><button class="btn outline" id="confirmNo" data-t="back">Back</button><button class="btn primary" id="confirmYes" data-t="confirm">Confirm</button></div></div></dialog>
+</body></html>
