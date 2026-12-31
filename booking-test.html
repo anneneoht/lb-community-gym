@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LB Gym | Shared Booking Test</title>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#15383b;background:#edf6f4;font-size:17px;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dae5e3;padding:1rem max(1rem,calc((100% - 940px)/2))}header strong{font-size:1.2rem}header small{display:block;color:#526766}main{max-width:970px;margin:auto;padding:1.2rem}.card{background:#fff;border:1px solid #d4e2df;border-radius:18px;padding:clamp(1rem,3vw,1.6rem);margin-bottom:1.1rem;box-shadow:0 4px 20px #173b3810}h1{font-size:clamp(1.55rem,4vw,2.1rem);line-height:1.15;margin:.1rem 0 1rem}h2{font-size:1.35rem;margin:.2rem 0 .8rem}p{margin:.45rem 0 1rem}label{display:block;font-weight:700;margin-bottom:.35rem}input,select,button{font:inherit;min-height:48px;border-radius:9px}input,select{width:100%;padding:.65rem .75rem;background:#fff;border:1px solid #9eafad;color:#15383b}button{font-weight:700;background:#086c61;color:#fff;border:1px solid #086c61;padding:.6rem .95rem;cursor:pointer}button.secondary{color:#145653;background:#fff;border-color:#a6bbb7}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e8a44d;outline-offset:2px}.field{margin-bottom:1rem}.choices,.actions,.top{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}.choices button{flex:1;min-width:175px}.full{width:100%}.layout{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.subtle{color:#536965}.note{background:#edf6f4;color:#245957;padding:12px;border-radius:10px;margin:12px 0}.badge{background:#d8f0e7;color:#145b54;border-radius:999px;padding:.2rem .75rem;font-size:.9rem;font-weight:700}.top{justify-content:space-between}.slot{border:1px solid #d4e2df;padding:.8rem;border-radius:12px;margin:.55rem 0;display:flex;align-items:center;justify-content:space-between;gap:.75rem}.slot strong{font-size:1.08rem}.slot small{display:block;color:#486761}.slot button{min-width:92px}.record{border:1px solid #d4e2df;padding:.9rem;border-radius:12px;margin:.6rem 0}.record p{margin:.25rem 0}.record button{margin-top:.7rem}.success,.error,.info{padding:.8rem 1rem;border-radius:10px;margin:1rem 0}.success{background:#e2f5e9;color:#14553b}.error{background:#fff0ed;color:#922b20}.info{background:#e9f3f9;color:#1d5369}[hidden]{display:none!important}@media(max-width:650px){main{padding:.85rem}.layout{grid-template-columns:1fr}header{padding:.8rem 1rem}.top{align-items:flex-start}.top button{width:100%}}
+</style></head>
+<body>
+<header><strong>Lions Befrienders Live Better Community Gym</strong><small>Shared booking test · demo accounts only</small></header>
+<main>
+<section class="card" id="login">
+<h1>Log in to test booking</h1>
+<p>Choose a demo account. Use the same publishable key and password as the login test.</p>
+<div class="choices"><button id="member-btn" type="button" class="secondary">Test member</button><button id="staff-btn" type="button" class="secondary">Test administrator</button></div>
+<form id="login-form">
+<div class="field" style="margin-top:1rem"><label for="key">Supabase publishable key</label><input id="key" required placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="email">Email address</label><input type="email" id="email" value="lb-member@example.com" readonly required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+<button id="sign-in" type="submit" class="full">Log in</button>
+</form>
+</section>
+<section id="dashboard" hidden>
+<div class="card"><div class="top"><div><span class="badge" id="role"></span><h1 id="greeting" style="margin:.55rem 0 .1rem"></h1></div><button id="logout" class="secondary">Log out</button></div><p class="subtle">Bookings and available places are read from the shared Supabase database.</p></div>
+<div class="layout">
+<section class="card">
+<h2>Book a session</h2>
+<div id="staff-options" hidden>
+<div class="field"><label for="book-for">Book for</label><select id="book-for"></select></div>
+<p class="note">A trial booking uses one of the six available places. No name is required.</p>
+</div>
+<div class="field"><label for="location">Gym location</label><select id="location"></select></div>
+<div class="field"><label for="date">Session date</label><input id="date" type="date" required></div>
+<div class="top"><strong>Available sessions</strong><button id="refresh" class="secondary">Refresh</button></div>
+<div id="slots" aria-live="polite"></div>
+<p class="subtle">Monday to Friday. Each session lasts one hour. Public holiday closures are not configured in this test.</p>
+</section>
+<section class="card"><h2 id="bookings-heading">My bookings</h2><p class="subtle">Upcoming and current sessions only. Past bookings remain in the database for staff records.</p><div id="bookings" aria-live="polite"></div></section>
+</div></section>
+<div id="status" role="status" aria-live="polite"></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+'use strict';
+const PROJECT_URL='https://nxpmeiprzbdiaydktbgh.supabase.co';
+const $=id=>document.getElementById(id);
+let db=null, account=null, busy=false, poll=null, epoch=0;
+const memberEmail='lb-member@example.com',staffEmail='lb-staff@example.com';
+function status(message='',kind='error'){$('status').textContent=message;$('status').className=message?kind:'';}
+function selectAccount(email){$('email').value=email;$('password').value='';$('password').focus();status();}
+$('member-btn').onclick=()=>selectAccount(memberEmail);
+$('staff-btn').onclick=()=>selectAccount(staffEmail);
+function option(parent,value,label){const el=document.createElement('option');el.value=value;el.textContent=label;parent.append(el);}
+function element(tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;}
+function dateSG(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const d=Object.fromEntries(parts.map(p=>[p.type,p.value]));return d.year+'-'+d.month+'-'+d.day;}
+function addDays(date,n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function readableDate(d){return new Date(d+'T00:00:00+08:00').toLocaleDateString('en-SG',{timeZone:'Asia/Singapore',weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+function readableTime(t){const [h,m]=t.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');}
+async function rpc(name,args={}){
+ const result=await db.rpc(name,args);
+ if(result.error)throw new Error(result.error.message);
+ return result.data;
+}
+function setBusy(value){busy=value;for(const id of ['location','date','book-for','refresh','logout'])$(id).disabled=value;for(const b of document.querySelectorAll('.action'))b.disabled=value||b.dataset.disabled==='true';}
+function action(label,callback,disabled=false,secondary=false){const b=element('button',label,secondary?'action secondary':'action');b.type='button';b.dataset.disabled=String(disabled);b.disabled=busy||disabled;b.onclick=callback;return b;}
+function showSlots(slots){
+ $('slots').replaceChildren();
+ if(!slots.length){$('slots').append(element('p','No weekday sessions are scheduled for this date.','note'));return;}
+ for(const slot of slots){
+  const div=element('div','','slot'),info=element('div','');
+  info.append(element('strong',readableTime(slot.session_time)),element('small',slot.available+'/'+slot.capacity+' places available'));
+  const name=slot.bookable?'Book':slot.available===0?'Full':'Closed';
+  div.append(info,action(name,()=>book(slot),!slot.bookable));$('slots').append(div);
+ }
+}
+function showBookings(rows){
+ $('bookings').replaceChildren();
+ if(!rows.length){$('bookings').append(element('p','No upcoming bookings.','note'));return;}
+ for(const row of rows){
+  const div=element('article','','record');
+  div.append(element('strong',row.member_name||'Member'),element('p',readableDate(row.session_date)+' · '+readableTime(row.session_time)),element('p',row.location_name,'subtle'));
+  if(row.can_cancel)div.append(action('Cancel booking',()=>cancel(row),false,true));
+  else div.append(element('small','Session in progress.'));
+  $('bookings').append(div);
+ }
+}
+async function refresh({quiet=false}={}){
+ if(!db||busy||!account)return;
+ const current=++epoch;
+ setBusy(true);
+ try{
+  const location=$('location').value,date=$('date').value;
+  if(!location||!date)throw new Error('Select a gym and date.');
+  const [slots,bookings]=await Promise.all([
+    rpc('lb_v2_slots',{p_location_id:Number(location),p_date:date}),
+    rpc('lb_v2_bookings')
+  ]);
+  if(current!==epoch)return;
+  showSlots(slots||[]);showBookings(bookings||[]);
+  if(!quiet)status('Availability updated.','info');
+ }catch(error){if(current===epoch){$('slots').replaceChildren();status(error.message);}}
+ finally{if(current===epoch)setBusy(false);}
+}
+async function book(slot){
+ if(busy||!account)return;
+ const target=account.role==='staff'?$('book-for').value:account.user_id;
+ if(!target){status('Select a member or Trial session.');return;}
+ const trial=target==='trial';
+ const label=account.role==='staff'?$('book-for').selectedOptions[0]?.textContent:account.full_name;
+ if(!confirm('Confirm booking for '+label+' on '+readableDate($('date').value)+' at '+readableTime(slot.session_time)+'?'))return;
+ setBusy(true);
+ let message,kind;
+ try{await rpc('lb_v2_book',{p_session_id:slot.session_id,p_member_id:trial?null:target,p_trial:trial});message='Booking confirmed!';kind='success';}
+ catch(error){message=error.message;kind='error';}
+ finally{setBusy(false);}
+ await refresh({quiet:true});
+ status(message,kind);
+}
+async function cancel(row){
+ if(busy||!account||!confirm('Cancel this booking for '+row.member_name+'?'))return;
+ setBusy(true);
+ let message,kind;
+ try{await rpc('lb_v2_cancel',{p_booking_id:row.booking_id});message='Booking cancelled. The place is available again.';kind='success';}
+ catch(error){message=error.message;kind='error';}
+ finally{setBusy(false);}
+ await refresh({quiet:true});status(message,kind);
+}
+async function logout(){
+ clearInterval(poll);poll=null;epoch++;
+ const old=db;db=null;account=null;
+ if(old)try{await old.auth.signOut({scope:'local'})}catch{}
+ $('slots').replaceChildren();$('bookings').replaceChildren();$('book-for').replaceChildren();$('location').replaceChildren();
+ $('dashboard').hidden=true;$('login').hidden=false;$('password').value='';setBusy(false);status('Logged out. You can test the other account.','success');
+}
+$('logout').onclick=logout;
+$('refresh').onclick=()=>refresh();
+$('location').onchange=()=>$('date').value&&refresh();
+$('date').onchange=()=>refresh();
+$('login-form').onsubmit=async e=>{
+ e.preventDefault();status();
+ const key=$('key').value.trim(),email=$('email').value,password=$('password').value;
+ if(!key.startsWith('sb_publishable_')){status('Enter your publishable key, beginning sb_publishable_.');return;}
+ if(!window.supabase?.createClient){status('Could not load Supabase. Check your internet and reload.');return;}
+ $('sign-in').disabled=true;$('member-btn').disabled=true;$('staff-btn').disabled=true;
+ try{
+  db=window.supabase.createClient(PROJECT_URL,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const auth=await db.auth.signInWithPassword({email,password});
+  $('password').value='';
+  if(auth.error||!auth.data?.user)throw new Error(auth.error?.message||'Login failed.');
+  const result=await db.from('lb_profiles').select('user_id,full_name,role,active').eq('user_id',auth.data.user.id).single();
+  if(result.error)throw new Error(result.error.message);
+  account=result.data;
+  if(!account.active||!['member','staff'].includes(account.role))throw new Error('Inactive account.');
+  const locations=await rpc('lb_v2_locations');
+  if(!locations?.length)throw new Error('No gym locations were found. Check SQL setup.');
+  $('location').replaceChildren();for(const l of locations)option($('location'),String(l.location_id),l.location_name);
+  const staff=account.role==='staff';
+  $('staff-options').hidden=!staff;$('bookings-heading').textContent=staff?'Booked sessions':'My bookings';
+  $('book-for').replaceChildren();
+  if(staff){
+   const members=await db.from('lb_profiles').select('user_id,full_name,role,active').eq('role','member').eq('active',true).order('full_name');
+   if(members.error)throw new Error(members.error.message);
+   for(const m of members.data||[])option($('book-for'),m.user_id,m.full_name);
+   option($('book-for'),'trial','Trial session');
+  }
+  $('role').textContent=staff?'Administrator':'Member';$('greeting').textContent='Welcome, '+account.full_name;
+  const today=dateSG(),limit=addDays(today,89);$('date').min=today;$('date').max=limit;
+  let selected=addDays(today,1);
+  while([0,6].includes(new Date(selected+'T00:00:00Z').getUTCDay()))selected=addDays(selected,1);
+  $('date').value=selected;
+  $('login').hidden=true;$('dashboard').hidden=false;await refresh({quiet:true});
+  if(!$('status').textContent)status('Logged in successfully.','success');
+  poll=setInterval(()=>{if(!document.hidden)refresh({quiet:true});},15000);
+ }catch(error){await logout();status(error.message||'Login failed.');}
+ finally{$('password').value='';$('sign-in').disabled=false;$('member-btn').disabled=false;$('staff-btn').disabled=false;}
+};
+});
+</script></body></html>
