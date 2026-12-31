@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>LB Live Better Gym — Secure login test</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#153944;background:#eef5f3;font-size:17px;line-height:1.55}
+*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #d2e1dc;padding:20px 24px}header strong{font-size:1.2rem;display:block;color:#086c61}header span{color:#536761;font-size:.84rem}
+main{max-width:760px;margin:32px auto;padding:0 18px}.notice{border:1px solid #e2d3a6;background:#fff8e9;color:#59491b;padding:13px 16px;border-radius:10px;margin-bottom:20px;font-size:.94rem}
+.card{background:#fff;border:1px solid #d9e4df;border-radius:18px;padding:24px;box-shadow:0 6px 24px #143d4a0a}h1{line-height:1.15;font-size:clamp(1.7rem,5vw,2.4rem);margin:0 0 12px}h2{font-size:1.35rem;margin:22px 0 10px}p{margin:0 0 14px}.muted{color:#526961;font-size:.93rem}
+label{display:block;font-weight:700;margin-top:16px;margin-bottom:6px}input{display:block;width:100%;border:1px solid #94b1a8;border-radius:9px;padding:12px;font:inherit;color:#153944}button{font:inherit;cursor:pointer;min-height:48px;border:1px solid #08766b;border-radius:9px;padding:10px 16px;font-weight:700}button:disabled{opacity:.6;cursor:wait}.primary{background:#08766b;color:white}.secondary{background:white;color:#086c61}.choices{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.choices button{flex:1}.full{width:100%;margin-top:20px}.success{color:#12734d;background:#e3f5e9;border:1px solid #b7d9c4;border-radius:8px;padding:12px;margin-top:15px}.error{color:#982920;background:#fff0ec;border:1px solid #e9bfb5;border-radius:8px;padding:12px;margin-top:15px;white-space:pre-wrap}#status:empty{display:none}[hidden]{display:none!important}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid #d9e4df}.pill{font-size:.9rem;font-weight:700;border-radius:999px;padding:5px 11px;background:#e1f2eb;color:#14604e}.record{border:1px solid #d9e4df;border-radius:10px;padding:13px;margin:10px 0}.record p{margin:2px 0}.record strong{display:block}.tip{background:#edf6f3;border-radius:10px;padding:14px;margin-top:20px}button:focus-visible,input:focus-visible{outline:3px solid #e19642;outline-offset:3px}@media(max-width:500px){main{margin-top:18px}.card{padding:19px}}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><strong>LIVE BETTER</strong><span>LIONS BEFRIENDERS COMMUNITY GYM</span></header>
+<main>
+<div class="notice"><strong>Practice only.</strong> This page tests real Supabase sign-in and database permissions using your fictional accounts. No bookings can be placed here. Do not use real member credentials.</div>
+<section class="card">
+<div id="login">
+<h1>Secure login test</h1>
+<p>Check whether your member and staff accounts can read the correct records from Supabase.</p>
+<form id="login-form">
+<label for="key">Supabase publishable key</label>
+<input id="key" type="text" placeholder="sb_publishable_..." autocomplete="off" autocapitalize="none" spellcheck="false" required>
+<p class="muted">Use the same publishable key that succeeded on your connection test. Never paste a secret key.</p>
+<div class="choices">
+<button class="secondary" type="button" id="member-btn">Test member</button>
+<button class="secondary" type="button" id="staff-btn">Test administrator</button>
+</div>
+<label for="email">Test account email</label>
+<input id="email" type="email" value="lb-member@example.com" placeholder="lb-member@example.com" autocomplete="off" required readonly>
+<label for="password">Password you created in Supabase</label>
+<input id="password" type="password" autocomplete="off" required>
+<button class="primary full" id="sign-in" type="submit">Log in and test permissions</button>
+</form>
+</div>
+<div id="dashboard" hidden>
+<h1 id="greeting">Logged in</h1>
+<div class="stat"><strong>Database role</strong><span class="pill" id="role"></span></div>
+<div class="stat"><strong>Active account</strong><span id="active"></span></div>
+<h2 id="profile-heading">Accessible profiles</h2><div id="profiles"></div>
+<h2>Accessible memberships</h2><div id="memberships"></div>
+<p class="tip" id="permission-result" role="status"></p>
+<button class="secondary full" id="log-out" type="button">Log out and test the other account</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const PROJECT_URL='https://nxpmeiprzbdiaydktbgh.supabase.co';
+const $=id=>document.getElementById(id);
+const memberEmail='lb-member@example.com', staffEmail='lb-staff@example.com';
+let db=null;
+function status(message,kind='error'){
+  $('status').textContent=message;
+  $('status').className=message?kind:'';
+}
+function selectAccount(email){
+  $('email').value=email;
+  $('password').value='';
+  status('');
+  $('password').focus();
+}
+$('member-btn').onclick=()=>selectAccount(memberEmail);
+$('staff-btn').onclick=()=>selectAccount(staffEmail);
+function addRecord(parent,title,lines){
+  const card=document.createElement('article');card.className='record';
+  const h=document.createElement('strong');h.textContent=title;card.append(h);
+  for(const line of lines){const p=document.createElement('p');p.textContent=line;card.append(p)}
+  parent.append(card);
+}
+function clearResults(){
+  $('profiles').replaceChildren();$('memberships').replaceChildren();
+  $('greeting').textContent='Logged in';$('role').textContent='';$('active').textContent='';$('permission-result').textContent='';
+  $('dashboard').hidden=true;$('login').hidden=false;
+}
+async function clearSession(){
+  const old=db; db=null;
+  if(old)try{await old.auth.signOut({scope:'local'})}catch{}
+}
+$('login-form').onsubmit=async e=>{
+  e.preventDefault();
+  status('');
+  if(!$('key').value.trim().startsWith('sb_publishable_')){status('Please paste your Supabase publishable key (sb_publishable_...).');return;}
+  if(!window.supabase?.createClient){status('Could not load the Supabase library. Please check your internet connection and reload.');return;}
+  const key=$('key').value.trim(), email=$('email').value.trim(),password=$('password').value;
+  $('sign-in').disabled=true;$('member-btn').disabled=true;$('staff-btn').disabled=true;
+  $('sign-in').textContent='Checking login…';
+  try{
+    await clearSession();
+    db=window.supabase.createClient(PROJECT_URL,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const auth=await db.auth.signInWithPassword({email,password});
+    $('password').value='';
+    if(auth.error||!auth.data?.user)throw new Error(auth.error?.message||'Sign-in was not successful.');
+    const uid=auth.data.user.id;
+    $('sign-in').textContent='Checking permissions…';
+    const own=await db.from('lb_profiles').select('user_id,full_name,role,active').eq('user_id',uid).single();
+    if(own.error)throw new Error('Login succeeded, but your linked profile could not be read. '+own.error.message);
+    if(!own.data.active)throw new Error('This account is inactive.');
+    const profiles=await db.from('lb_profiles').select('user_id,full_name,role,active').order('full_name');
+    const memberships=await db.from('lb_memberships').select('member_id,package,start_date,expiry_date').order('start_date');
+    if(profiles.error||memberships.error)throw new Error('Could not read permitted records. '+(profiles.error?.message||memberships.error?.message));
+    const visible=profiles.data||[], packs=memberships.data||[];
+    const isStaff=own.data.role==='staff';
+    const roleLabel=isStaff?'Administrator':'Member';
+    $('greeting').textContent='Welcome, '+own.data.full_name;
+    $('role').textContent=roleLabel;
+    $('active').textContent='Yes';
+    $('profile-heading').textContent='Accessible profiles ('+visible.length+')';
+    $('profiles').replaceChildren();$('memberships').replaceChildren();
+    for(const row of visible)addRecord($('profiles'),row.full_name,[row.role==='staff'?'Administrator':'Member','Account: '+(row.active?'Active':'Inactive')]);
+    const names=Object.fromEntries(visible.map(row=>[row.user_id,row.full_name]));
+    if(!packs.length)addRecord($('memberships'),'No memberships found',[]);
+    for(const row of packs)addRecord($('memberships'),names[row.member_id]||'Member',[row.package==='3_months'?'3-month membership':'1-month membership','Start: '+row.start_date,'Expiry: '+row.expiry_date]);
+    const validMember=email===memberEmail&&own.data.role==='member'&&visible.length===1&&visible.every(row=>row.user_id===uid)&&packs.length>0&&packs.every(row=>row.member_id===uid);
+    const validAdmin=email===staffEmail&&isStaff&&visible.some(row=>row.role==='member')&&visible.some(row=>row.user_id===uid)&&packs.some(pack=>visible.some(row=>row.role==='member'&&row.user_id===pack.member_id));
+    const expected= isStaff?validAdmin:validMember;
+    $('permission-result').textContent=expected?(isStaff?'PASS: Administrator can read both test profiles and their permitted memberships.':'PASS: Member can read only their own profile and membership records.'):'Review the database permissions: the visible records differ from the expected test.';
+    $('permission-result').className=expected?'success':'error';
+    $('login').hidden=true;$('dashboard').hidden=false;
+    status('');
+  }catch(error){
+    $('password').value='';clearResults();await clearSession();status(error.message||'Unable to connect.');
+  }finally{
+    $('sign-in').disabled=false;$('member-btn').disabled=false;$('staff-btn').disabled=false;
+    $('sign-in').textContent='Log in and test permissions';
+  }
+};
+$('log-out').onclick=async()=>{
+  $('log-out').disabled=true;
+  clearResults();await clearSession();
+  $('password').value='';$('log-out').disabled=false;status('Logged out. Select the other test account.','success');
+};
+});
+</script>
+</body>
+</html>
